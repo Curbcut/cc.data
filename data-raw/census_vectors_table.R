@@ -4917,6 +4917,95 @@ census_vectors_family <-
     )),
     parent_vec = "census_families",
     parent = FALSE
+  ) |>
+  # The three family types add up to census_families. Couples with children
+  # plus lone-parent families use the same vectors as family_children.
+  tibble::add_row(
+    var_code = "couples_with_children",
+    type = list(list(
+      unit = "count",
+      aggregation_field = "sum",
+      measurement_scale = "scalar"
+    )),
+    theme = "Household",
+    vec_2021 = list(c("v_CA21_502", "v_CA21_505")),
+    vec_2016 = list("v_CA16_493"),
+    vec_2011 = list(c("v_CA11F_119", "v_CA11F_125")),
+    vec_2006 = list(c("v_CA06_59", "v_CA06_65")),
+    vec_2001 = list(c("v_CA01_57", "v_CA01_63")),
+    vec_1996 = list(c("v_CA1996_68", "v_CA1996_74")),
+    var_title = list(list(
+      en = "Couples with children",
+      fr = "Couples avec enfants"
+    )),
+    var_short = list(list(
+      en = "Couple, 1+ kids",
+      fr = "Couple, 1+ enf."
+    )),
+    description = list(list(
+      en = "The number of couple families (married or common-law) in private households with at least one child living in the same dwelling",
+      fr = "Le nombre de familles comptant un couple (marié ou en union libre) dans les ménages privés, avec au moins un enfant vivant dans le même logement"
+    )),
+    parent_vec = "census_families",
+    parent = FALSE
+  ) |>
+  tibble::add_row(
+    var_code = "couples_no_children",
+    type = list(list(
+      unit = "count",
+      aggregation_field = "sum",
+      measurement_scale = "scalar"
+    )),
+    theme = "Household",
+    vec_2021 = list(c("v_CA21_503", "v_CA21_506")),
+    vec_2016 = list("v_CA16_492"),
+    vec_2011 = list(c("v_CA11F_118", "v_CA11F_124")),
+    vec_2006 = list(c("v_CA06_58", "v_CA06_64")),
+    vec_2001 = list(c("v_CA01_56", "v_CA01_62")),
+    vec_1996 = list(c("v_CA1996_67", "v_CA1996_73")),
+    var_title = list(list(
+      en = "Couples without children",
+      fr = "Couples sans enfants"
+    )),
+    var_short = list(list(
+      en = "Couple, 0 kids",
+      fr = "Couple, 0 enf."
+    )),
+    description = list(list(
+      en = "The number of couple families (married or common-law) in private households with no children living in the same dwelling",
+      fr = "Le nombre de familles comptant un couple (marié ou en union libre) dans les ménages privés, sans enfant vivant dans le même logement"
+    )),
+    parent_vec = "census_families",
+    parent = FALSE
+  ) |>
+  tibble::add_row(
+    var_code = "lone_parent_families",
+    type = list(list(
+      unit = "count",
+      aggregation_field = "sum",
+      measurement_scale = "scalar"
+    )),
+    theme = "Household",
+    vec_2021 = list("v_CA21_507"),
+    vec_2016 = list("v_CA16_488"),
+    vec_2011 = list("v_CA11F_129"),
+    vec_2006 = list("v_CA06_69"),
+    vec_2001 = list("v_CA01_67"),
+    vec_1996 = list("v_CA1996_78"),
+    var_title = list(list(
+      en = "Lone-parent families",
+      fr = "Familles monoparentales"
+    )),
+    var_short = list(list(
+      en = "Lone parent",
+      fr = "Monoparentales"
+    )),
+    description = list(list(
+      en = "The number of census families in private households made up of a parent living with at least one child and no spouse or partner",
+      fr = "Le nombre de familles de recensement dans les ménages privés formées d’un parent qui vit seul avec au moins un enfant"
+    )),
+    parent_vec = "census_families",
+    parent = FALSE
   )
 
 census_vectors_family_parent <-
@@ -6112,6 +6201,41 @@ census_vectors_age_page <- Reduce(rbind, vectors_table)
 # )
 
 census_vectors_age <- rbind(census_vectors_age, census_vectors_age_page)
+
+# Median age is a published statistic: it can't be built from the age groups,
+# and it can't be added up across areas. CensusMapper carries it for 2011 and
+# 2021 only (2016 has average age, not median age).
+census_vectors_median_age <- tibble::tibble(
+  var_code = "median_age",
+  type = list(list(
+    unit = "years",
+    aggregation_field = "med",
+    measurement_scale = "scalar"
+  )),
+  theme = "Age",
+  vec_2021 = list("v_CA21_389"),
+  vec_2016 = list(NA),
+  vec_2011 = list("v_CA11F_77"),
+  vec_2006 = list(NA),
+  vec_2001 = list(NA),
+  vec_1996 = list(NA),
+  var_title = list(list(
+    en = "Median age",
+    fr = "Âge médian"
+  )),
+  var_short = list(list(
+    en = "Median age",
+    fr = "Âge médian"
+  )),
+  description = list(list(
+    en = "The age that divides the population in two: half the people are younger, half are older",
+    fr = "L’âge qui partage la population en deux : la moitié des personnes sont plus jeunes, l’autre moitié plus âgées"
+  )),
+  parent_vec = list("c_population"),
+  parent = FALSE
+)
+
+census_vectors_age <- rbind(census_vectors_age, census_vectors_median_age)
 
 usethis::use_data(census_vectors_age, overwrite = TRUE)
 
