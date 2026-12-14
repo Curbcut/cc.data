@@ -196,6 +196,11 @@ census_data_raw <- function(
     do.call(rbind, rows)
   }
 
+  # NA where every vector is NA. Base R only, so it runs in the mirai daemons
+  # without cc.data loaded there.
+  sum_parts <- census_sum_parts
+  environment(sum_parts) <- baseenv()
+
   #  Download attributes
   progressr::with_progress({
     pb <- progressr::progressor(
@@ -307,7 +312,7 @@ census_data_raw <- function(
               dat[[root]] <- if (!any(idx)) {
                 NA_real_
               } else {
-                rowSums(dat[, idx, drop = FALSE], na.rm = TRUE)
+                sum_parts(dat[, idx, drop = FALSE])
               }
               dat <- dat[, !idx, drop = FALSE]
             }
@@ -331,6 +336,7 @@ census_data_raw <- function(
       get_census_data = get_census_data,
       cache_tbl = cache_tbl,
       coalesce_by_id = coalesce_by_id,
+      sum_parts = sum_parts,
       with_retries = with_retries,
       pr_cache = pr_cache
     )
