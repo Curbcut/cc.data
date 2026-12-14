@@ -77,6 +77,10 @@ poi_join_to_geo <- function(poi_df, geo_sf) {
 #'   column (`CURBCUT_TYPE` or `category`), counts are computed per
 #'   category. Default FALSE.
 #'
+#' Years run from the first to the last year with an opening or closing
+#' anywhere in \code{poi_df}. A year with no opening or closing in an area
+#' keeps the previous year's count; years before an area's first POI are 0.
+#'
 #' @return A wide-format data frame: \code{id}, optionally \code{category},
 #'   then one column per year named \code{point_of_interest_<year>}.
 #' @export
@@ -118,8 +122,15 @@ poi_data <- function(poi_df, geo_sf, categorize = FALSE) {
     dplyr::summarise(poi_closed = dplyr::n(), .groups = "drop") |>
     dplyr::rename(year = "year_closed")
 
+  ## Complete every (id [, category]) x year from the first to the last year
+  ## with an event before the running sum. A year with no openings or closings
+  ## then keeps the previous year's count instead of reading 0, and every area
+  ## runs to the last year. Years before an area's first POI stay 0.
   evo <- dplyr::full_join(added, closed,
-                          by = c(group_cols, "year")) |>
+                          by = c(group_cols, "year"))
+  years <- seq(min(evo$year), max(evo$year))
+  evo <- evo |>
+    tidyr::complete(tidyr::nesting(!!!rlang::syms(group_cols)), year = years) |>
     dplyr::mutate(dplyr::across(c("poi_added", "poi_closed"),
                                 ~ replace(., is.na(.), 0))) |>
     dplyr::arrange(dplyr::across(dplyr::all_of(c(group_cols, "year")))) |>

@@ -38,4 +38,8 @@ one row per (id, category). Shape: \code{(id × category) × years}.
 Required columns in \code{poi_df}: \code{LONGITUDE}, \code{LATITUDE},
 \code{DATE_CREATED}, \code{DATE_CLOSED}. Closure dates may be \code{NA}
 for still-active POIs.
+
+Years run from the first to the last year with an opening or closing
+anywhere in \code{poi_df}. A year with no opening or closing in an area
+keeps the previous year's count; years before an area's first POI are 0.
 }

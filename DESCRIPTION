@@ -63,6 +63,7 @@ Suggests:
     readxl,
     stringi,
     tesseract,
+    testthat (>= 3.0.0),
     tidyselect,
     sp,
     tools
@@ -73,6 +74,7 @@ Encoding: UTF-8
 LazyData: true
 LazyDataCompression: xz
 Roxygen: list(markdown = TRUE)
+Config/testthat/edition: 3
 RoxygenNote: 7.3.3
 URL: https://github.com/MSSI-urban/cc.data
 BugReports: https://github.com/MSSI-urban/cc.data/issues
