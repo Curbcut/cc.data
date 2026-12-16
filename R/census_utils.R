@@ -49,3 +49,24 @@ census_add_parent_vectors <- function(census_vectors) {
   # Return both the census_vectors with the parent vectors in the same string
   return(all_vectors)
 }
+
+#' Add up the vectors that make one census variable
+#'
+#' Some census variables are the sum of several StatCan vectors (walked + biked,
+#' the age groups of a wider bracket). Where StatCan suppressed every vector for
+#' an area, the sum is `NA`, not 0: a suppressed area has no data, and 0 would
+#' read as a real count. Where only some vectors are `NA`, the known ones are
+#' added. StatCan suppresses a whole profile at once, so a partial `NA` is rare,
+#' and dropping the known part would lose data. The same rule holds in cc.pipe's
+#' aggregate views (cc.pipe PR #82).
+#'
+#' @param parts <`data.frame`> One numeric column per vector, one row per area.
+#'
+#' @return A numeric vector, one value per row of `parts`.
+#' @keywords internal
+census_sum_parts <- function(parts) {
+  parts <- as.matrix(parts)
+  out <- rowSums(parts, na.rm = TRUE)
+  out[rowSums(!is.na(parts)) == 0L] <- NA_real_
+  out
+}
